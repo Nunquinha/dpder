@@ -23,7 +23,7 @@ window.DPSummaryPDF=(()=>{
   section('2. Relação de ocorrências');table(['DATA ORÇ.','RESP. PELO DANO','LOCAL','B.O. / SEI / EVENTO','VALOR (R$)'],[64,128,85,127,CW-404],summary.entries.map(({record:r,total})=>[DPHistory.date(r.date),r.responsible||'Não informado',(r.road||'Não informada')+' - km '+(r.km||'—'),(r.bo?'B.O.: '+r.bo:'B.O.: não informado')+' | Processo SEI: '+(r.number||'—')+(r.event?' | Evento: '+r.event:'')+(r.validated?'':' | A conferir'),DPCalc.amount(total)]),[4]);
   ensure(53);y+=13;draw('VALOR TOTAL DOS DANOS',M+8,y,10,bold);const amount='R$ '+DPCalc.amount(summary.total);draw(amount,W-M-bold.widthOfTextAtSize(amount,14)-8,y-2,14,bold);y+=29;
   ensure(50);paragraph('Critério: soma dos totais de cada ocorrência selecionada, respeitando a TPU e o arredondamento utilizados no respectivo orçamento.',CW,8);
-  const pages=doc.getPages();pages.forEach((p,i)=>{p.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});p.drawText('DP DER | Desenvolvido Por Vinicius Vaz Vieira',{x:M,y:29,size:7,font:regular,color:muted});const label=(i+1)+' / '+pages.length;p.drawText(label,{x:W-M-regular.widthOfTextAtSize(label,8),y:29,size:8,font:regular,color:muted})});return doc.save();
+  return doc.save();
  }
  return {build};
 })();

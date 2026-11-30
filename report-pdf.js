@@ -48,7 +48,7 @@ window.DPReportPDF=(()=>{
     page.drawImage(image,{x:M+(CW-iw)/2,y:H-y-ih,width:iw,height:ih});y+=ih+15;
    }
   }
-  const pages=doc.getPages();pages.forEach((p,i)=>{p.drawLine({start:{x:M,y:44},end:{x:W-M,y:44},thickness:.6,color:line});p.drawText('DP DER | Danos ao patrimônio',{x:M,y:29,size:7,font:regular,color:muted});const label=(i+1)+' / '+pages.length;p.drawText(label,{x:W-M-regular.widthOfTextAtSize(label,8),y:29,size:8,font:regular,color:muted})});
+
   return doc.save();
  }
  return {build};
