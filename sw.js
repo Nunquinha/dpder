@@ -1,5 +1,5 @@
-const CACHE='dp-der-shell-v24-no-footer';
-const FILES=['./','./index.html','./base.css','./style.css?v=3-historico','./access.css?v=1','./access-config.js?v=1','./access.js?v=3-central','./cloud.js?v=2-performance','./app.js?v=16-navigation','./calc.js','./measurement.js?v=1','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-der.jpg','./tpu.json','./vendor/xlsx.full.min.js','./vendor/pdf-lib.min.js','./summary-pdf.js?v=6-no-footer','./history.js?v=8-navigation','./report-pdf.js?v=8-no-footer'];
+const CACHE='dp-der-shell-v25-personnel-defaults';
+const FILES=['./','./index.html','./base.css','./style.css?v=3-historico','./access.css?v=1','./access-config.js?v=1','./personnel-defaults.js?v=1','./access.js?v=4-personnel-defaults','./cloud.js?v=3-personnel-defaults','./app.js?v=17-personnel-defaults','./calc.js','./measurement.js?v=1','./install.js?v=2','./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo-der.jpg','./tpu.json','./vendor/xlsx.full.min.js','./vendor/pdf-lib.min.js','./summary-pdf.js?v=6-no-footer','./history.js?v=8-navigation','./report-pdf.js?v=8-no-footer'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dp-der-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 /* Only public application assets use the cache. Authenticated API requests bypass it. */
@@ -20,3 +20,4 @@ self.addEventListener('fetch',event=>{
   const response=await fetch(event.request);if(response.ok)await cache.put(event.request,response.clone());return response;
  })());
 });
+

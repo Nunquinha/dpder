@@ -42,6 +42,15 @@ window.DPCloud=(()=>{
   const full=await api('records/get',{id:r.id});await request('records','readwrite',s=>s.put(full));return full;
  }
  async function remove(r){if(!DPAccess.isAdmin())throw Error('Somente o administrador pode excluir.');await api('records/delete',{id:r.id,version:r.cloudVersion||0});await request('records','readwrite',s=>s.delete(r.id));records=records.filter(x=>x.id!==r.id)}
- async function replaceTable(candidate){if(!DPAccess.isAdmin())throw Error('Somente o administrador pode atualizar a TPU.');await api('tpu/save',{tpu:candidate,version});version=0;await table()}
- return {start,refresh:()=>serial(refresh),open:r=>serial(()=>open(r)),save:r=>{const snapshot=structuredClone(r);return serial(()=>save(snapshot))},remove:r=>serial(()=>remove(r)),replaceTable:t=>serial(()=>replaceTable(t)),table:()=>serial(table)};
+ const personnelKeys=['elaboratedBy','elaboratorRole','technician','technicianRole'];
+ function cleanPersonnel(value){return Object.fromEntries(personnelKeys.map(key=>{const text=String(value?.[key]??'').trim();if(text.length>160)throw Error('Use até 160 caracteres em cada campo da identificação técnica.');return [key,text]}))}
+ function personnelDefaults(){return cleanPersonnel(tpu?.personnelDefaults)}
+ async function savePersonnelDefaults(value){
+  if(!DPAccess.isAdmin())throw Error('Somente o administrador pode alterar a identificação técnica padrão.');
+  const defaults=cleanPersonnel(value);await table();
+  const updated={...tpu,personnelDefaults:defaults};delete updated.cloudTpuVersion;
+  await api('tpu/save',{tpu:updated,version});version=0;await table();return personnelDefaults();
+ }
+ async function replaceTable(candidate){if(!DPAccess.isAdmin())throw Error('Somente o administrador pode atualizar a TPU.');await api('tpu/save',{tpu:{...candidate,personnelDefaults:personnelDefaults()},version});version=0;await table()}
+ return {start,personnelDefaults,savePersonnelDefaults:value=>serial(()=>savePersonnelDefaults(value)),refresh:()=>serial(refresh),open:r=>serial(()=>open(r)),save:r=>{const snapshot=structuredClone(r);return serial(()=>save(snapshot))},remove:r=>serial(()=>remove(r)),replaceTable:t=>serial(()=>replaceTable(t)),table:()=>serial(table)};
 })();
