@@ -30,8 +30,11 @@ window.DPCloud=(()=>{
   }finally{busy=false}
  }
  async function start(){await serial(async()=>{version=0;const cached=await request('settings','readonly',s=>s.get('tpu'));if(cached?.tables&&Number.isSafeInteger(cached.cloudTpuVersion)&&cached.cloudTpuVersion>0){tpu=cached;version=cached.cloudTpuVersion}await refresh()});clearInterval(timer);timer=setInterval(()=>{if(DPAccess.allowed()&&!document.hidden)serial(refresh).catch(()=>{})},60000)}
+ function seiKey(value){return String(value||'').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+ function findSeiDuplicate(number,id){const key=seiKey(number);return key?records.find(r=>r.id!==id&&seiKey(r.number)===key):null}
  async function save(snapshot){
   if(snapshot.cloudSummary)throw Error('Reabra a ocorrência antes de salvar.');
+  if(findSeiDuplicate(snapshot.number,snapshot.id))throw Error('Processo SEI já cadastrado em outra ocorrência. Abra o registro existente no histórico.');
   const draft={...structuredClone(snapshot),syncWriteId:crypto.randomUUID(),pendingSync:true};await request('records','readwrite',s=>s.put(draft));
   try{const result=await api('records/save',{record:draft});const saved={...draft,cloudVersion:result.record.cloudVersion,updatedAt:result.record.updatedAt,updatedBy:result.record.updatedBy};delete saved.pendingSync;await request('records','readwrite',s=>s.put(saved));records=records.filter(r=>r.id!==saved.id).concat(result.record);return saved}
   catch(err){records=records.filter(r=>r.id!==draft.id).concat(draft);throw Error('Cópia local preservada; ainda não salva na base central. '+err.message)}
@@ -52,5 +55,5 @@ window.DPCloud=(()=>{
   await api('tpu/save',{tpu:updated,version});version=0;await table();return personnelDefaults();
  }
  async function replaceTable(candidate){if(!DPAccess.isAdmin())throw Error('Somente o administrador pode atualizar a TPU.');await api('tpu/save',{tpu:{...candidate,personnelDefaults:personnelDefaults()},version});version=0;await table()}
- return {start,personnelDefaults,savePersonnelDefaults:value=>serial(()=>savePersonnelDefaults(value)),refresh:()=>serial(refresh),open:r=>serial(()=>open(r)),save:r=>{const snapshot=structuredClone(r);return serial(()=>save(snapshot))},remove:r=>serial(()=>remove(r)),replaceTable:t=>serial(()=>replaceTable(t)),table:()=>serial(table)};
+ return {start,findSeiDuplicate,personnelDefaults,savePersonnelDefaults:value=>serial(()=>savePersonnelDefaults(value)),refresh:()=>serial(refresh),open:r=>serial(()=>open(r)),save:r=>{const snapshot=structuredClone(r);return serial(()=>save(snapshot))},remove:r=>serial(()=>remove(r)),replaceTable:t=>serial(()=>replaceTable(t)),table:()=>serial(table)};
 })();
